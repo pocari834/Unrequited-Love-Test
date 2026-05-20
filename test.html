@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>答题 - TA喜不喜欢我？</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--pink-50:#fdf2f8;--pink-100:#fce7f3;--pink-200:#fbcfe8;--pink-300:#f9a8d4;--pink-400:#f472b6;--pink-500:#ec4899;--pink-600:#db2777;--pink-700:#be185d;--purple-400:#c084fc;--purple-500:#a855f7;--text:#1f2937;--text2:#4b5563;--text3:#9ca3af;--bg:#fff;--bg2:#fdf6fc;--shadow:0 4px 24px rgba(219,39,119,0.08);--r:16px}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;background:linear-gradient(135deg,#fff5f8 0%,#fce7f3 30%,#fff1f5 70%,#fdf2f8 100%);color:var(--text);min-height:100vh}
+.nav{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(255,255,255,0.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--pink-200);padding:0 20px;height:60px;display:flex;align-items:center;justify-content:space-between}
+.nav-logo{font-size:17px;font-weight:700;background:linear-gradient(135deg,var(--pink-500),var(--purple-500));-webkit-background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap}
+.nav-right{display:flex;align-items:center;gap:10px}
+.nav-bar{background:var(--pink-100);border-radius:10px;height:8px;width:140px;overflow:hidden}
+.nav-bar-fill{height:100%;background:linear-gradient(90deg,var(--pink-400),var(--purple-400));border-radius:10px;transition:width .4s}
+.nav-text{font-size:12px;color:var(--text3);white-space:nowrap}
+.container{max-width:720px;margin:0 auto;padding:80px 16px 80px}
+.dim-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;justify-content:center}
+.dim-tab{padding:8px 14px;border-radius:20px;border:2px solid var(--pink-200);background:var(--bg);font-size:13px;font-weight:600;cursor:pointer;transition:all .3s;color:var(--text2)}
+.dim-tab:hover{border-color:var(--pink-400)}
+.dim-tab.active{background:linear-gradient(135deg,var(--pink-400),var(--purple-400));color:#fff;border-color:transparent}
+.dim-tab.done{background:var(--pink-100);border-color:var(--pink-300);color:var(--pink-600)}
+.dim-tab.done.active{background:linear-gradient(135deg,var(--pink-400),var(--purple-400));color:#fff;border-color:transparent}
+.dim-block{display:none;background:var(--bg);border-radius:var(--r);box-shadow:var(--shadow);padding:28px;margin-bottom:24px;border:1px solid rgba(251,207,232,0.4)}
+.dim-block.active{display:block}
+.dim-title{font-size:18px;font-weight:700;margin-bottom:4px}
+.dim-desc{font-size:13px;color:var(--text3);margin-bottom:18px;line-height:1.7}
+.q-item{padding:14px 0;border-bottom:1px dashed #f1dbe9}
+.q-item:last-child{border:none}
+.q-text{font-size:14px;color:var(--text2);margin-bottom:10px;font-weight:500;line-height:1.6}
+.q-opts{display:flex;gap:6px}
+.q-opt{flex:1;text-align:center;cursor:pointer}
+.q-opt input{display:none}
+.q-opt label{display:block;padding:8px 4px;border-radius:10px;border:2px solid var(--pink-100);font-size:11px;color:var(--text3);background:var(--bg);transition:all .25s;cursor:pointer}
+.q-opt label .v{display:block;font-size:18px;font-weight:700;color:var(--pink-400);margin-bottom:2px}
+.q-opt input:checked+label{background:linear-gradient(135deg,var(--pink-400),var(--purple-400));color:#fff;border-color:transparent;transform:scale(1.05)}
+.q-opt input:checked+label .v{color:#fff}
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,0.92);backdrop-filter:blur(12px);border-top:1px solid var(--pink-200);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;z-index:100}
+.bottom-bar .bb-text{font-size:13px;color:var(--text3)}
+.btn{display:inline-block;padding:12px 36px;border-radius:30px;border:none;font-size:15px;font-weight:700;cursor:pointer;transition:all .3s;text-decoration:none}
+.btn-primary{background:linear-gradient(135deg,var(--pink-400),var(--purple-400));color:#fff}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(219,39,119,0.25)}
+.btn-primary:disabled{opacity:0.4;cursor:not-allowed;transform:none}
+.btn-outline{background:var(--bg);color:var(--pink-600);border:2px solid var(--pink-300)}
+.btn-outline:hover{background:var(--pink-50)}
+@media(max-width:600px){
+  .q-opts{gap:4px}
+  .q-opt label{padding:6px 2px;font-size:10px}
+  .q-opt label .v{font-size:15px}
+  .dim-block{padding:18px}
+  .nav-bar{width:80px}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo">💕 TA喜不喜欢我？</div>
+  <div class="nav-right">
+    <div class="nav-bar"><div class="nav-bar-fill" id="navFill"></div></div>
+    <span class="nav-text" id="navCount">0/48</span>
+  </div>
+</nav>
+
+<div class="container">
+  <div class="dim-tabs" id="dimTabs"></div>
+  <div id="dimBlocks"></div>
+</div>
+
+<div class="bottom-bar">
+  <span class="bb-text" id="bbText">已答 <strong>0</strong> / 48 题</span>
+  <div style="display:flex;gap:10px">
+    <button class="btn btn-outline" onclick="location.href='index.html'">返回首页</button>
+    <button class="btn btn-primary" id="submitBtn" onclick="submitTest()" disabled>查看结果</button>
+  </div>
+</div>
+
+<script>
+const dims = [
+  { name:'关注与视线', icon:'👀', desc:'TA是否经常看你？目光交汇时是什么反应？注视是喜欢一个人最原始的本能信号之一——我们会不自觉地看自己喜欢的人。' },
+  { name:'身体语言', icon:'🫣', desc:'TA在你身边时的身体反应——是否紧张、是否靠近你、姿势是否朝向你。身体从不说谎，潜意识动作往往比语言更诚实。' },
+  { name:'主动接触', icon:'💬', desc:'TA是否会主动找你？找你的理由是什么？喜欢一个人会想方设法创造接触的机会，哪怕只是打个招呼。' },
+  { name:'特殊关注', icon:'🎯', desc:'TA是否记得你的小事？注意到你的变化？对你有独特的关注点？喜欢一个人时，对方的一切都会变得格外重要。' },
+  { name:'线上互动', icon:'📱', desc:'TA在社交网络上对你的态度——是否主动互动、回复是否及时、有没有特殊关注你的动态？' },
+  { name:'关心照顾', icon:'💝', desc:'TA是否关心你的状态、主动帮助你？喜欢一个人会忍不住想对TA好，想为TA做些什么。' },
+  { name:'暧昧信号', icon:'🫂', desc:'是否有玩笑、调侃、肢体接触或暧昧氛围？喜欢一个人往往会有意无意地打破普通朋友的界限。' },
+  { name:'社交圈信号', icon:'👥', desc:'TA在别人面前的表现、朋友的反应、以及TA对外如何定义你们的关系。身边人的眼睛往往比我们更清楚。' }
+];
+
+const questions = [
+  // 关注与视线
+  'TA会偷偷看你吗？你有时会发现TA在注视你。',
+  '你和TA目光不经意交汇时，TA会迅速移开视线或显得有点慌乱。',
+  'TA能第一时间注意到你换了发型、穿了新衣服等外观变化。',
+  '在群体场合中，TA说话时会下意识地看向你。',
+  '你感觉TA对你的关注程度明显超过对普通朋友。',
+  '即使隔着一段距离，你也能感觉到TA在注意你的存在。',
+  // 身体语言
+  'TA和你说话时，身体会正面对着你，而不是侧身或背对。',
+  'TA在你面前会有些不自然——比如整理头发、衣服，或者显得比平时紧张。',
+  'TA会不自觉地向你靠近，缩短你们之间的距离。',
+  '你和TA偶尔会有不经意的肢体接触，TA没有表现出排斥。',
+  'TA会下意识地模仿你的动作或姿势（比如你托腮，TA也托腮）。',
+  '和你在一起时，TA的笑容比平时更多、更自然。',
+  // 主动接触
+  'TA会主动找你聊天，即使没有特别的事情。',
+  'TA会找各种借口和你产生交集——借东西、问问题、请帮忙。',
+  'TA会主动约你出来，哪怕是"顺便"的邀约。',
+  'TA会主动和你分享生活中的小事、趣事或烦恼。',
+  'TA会主动向你透露TA的行踪或计划。',
+  '群里聊天时，TA经常把话头接给你，让你有参与感。',
+  // 特殊关注
+  'TA记得你无意中说过的话或提过的喜好。',
+  'TA会注意到你今天心情好不好，或是不是状态不对。',
+  'TA对你的要求和对待别人不一样——对你更耐心、更温柔。',
+  'TA会特意为你做一些事，比如给你带吃的、帮你占座位。',
+  'TA能记住你们之间的重要小细节，比如你们第一次见面、某次对话的内容。',
+  '在你生日或有重要事情时，TA总是第一个送上祝福或关心的。',
+  // 线上互动
+  'TA回你消息的速度比回别人快很多。',
+  'TA会主动找你聊天，而不是每次都是你先开口。',
+  'TA会对你的朋友圈/动态点赞或评论，而且频率不低。',
+  'TA会和你私聊分享有趣的内容，或@你看什么东西。',
+  'TA在线上聊天时话比较多，会主动延续话题。',
+  'TA会关注你的在线状态，你刚上线TA就来找你说话。',
+  // 关心照顾
+  'TA会关心你的身体状况——比如提醒你天冷加衣、注意休息。',
+  '当你不开心或遇到困难时，TA会主动过来安慰或帮忙。',
+  'TA会留意你需不需要帮助，然后主动伸出援手。',
+  'TA愿意为你花时间——陪你聊天、听你倾诉、陪你做你的事。',
+  '在一些小事上，TA会优先考虑你的感受。',
+  'TA会不自觉地照顾你——比如帮你挡一下人群、替你拿东西。',
+  // 暧昧信号
+  'TA会和你开一些带点暧昧的玩笑或调侃。',
+  'TA会夸你好看、有趣、或者其他优点。',
+  '你们之间有过一些"只可意会不可言传"的暧昧瞬间。',
+  'TA会跟你分享一些比较私密的心里话。',
+  'TA说过"如果你单身就好了"或类似暗示性的话。',
+  '你们之间的氛围有时候就像情侣一样自然亲密。',
+  // 社交圈信号
+  '你朋友或共同好友觉得TA对你有意思。',
+  'TA在别人面前提到你的时候，语气和态度会不一样。',
+  'TA的朋友或圈子对你也挺关注或友好的。',
+  '当别人提到你时，TA明显表现得比平时更在意。',
+  'TA会特意向别人介绍你，或者在社交场合把你带在身边。',
+  '有人开过你们俩的玩笑，TA没有否认或显得很开心。'
+];
+
+let answers = new Array(48).fill(0);
+
+function init() {
+  const tabContainer = document.getElementById('dimTabs');
+  tabContainer.innerHTML = dims.map((d,i) =>
+    `<button class="dim-tab ${i===0?'active':''}" data-idx="${i}" onclick="switchDim(${i})">${d.icon} ${d.name}</button>`
+  ).join('');
+
+  const blocksContainer = document.getElementById('dimBlocks');
+  blocksContainer.innerHTML = dims.map((d,di) => {
+    const start = di*6;
+    return `<div class="dim-block ${di===0?'active':''}" data-dim="${di}">
+      <div class="dim-title">${d.icon} ${d.name}维度（Q${start+1}-Q${start+6}）</div>
+      <div class="dim-desc">${d.desc}</div>
+      ${questions.slice(start,start+6).map((q,i) => {
+        const idx = start+i;
+        return `<div class="q-item">
+          <div class="q-text">${idx+1}. ${q}</div>
+          <div class="q-opts">
+            ${[1,2,3,4,5].map(v => `
+              <div class="q-opt">
+                <input type="radio" name="q${idx}" id="q${idx}_${v}" value="${v}" onchange="onAnswer(${idx},${v})">
+                <label for="q${idx}_${v}"><span class="v">${v}</span>${['从不','很少','偶尔','经常','总是'][v-1]}</label>
+              </div>
+            `).join('')}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  });
+  updateUI();
+}
+
+function onAnswer(idx, val) {
+  answers[idx] = val;
+  const di = Math.floor(idx/6);
+  const start = di*6;
+  const allDone = questions.slice(start,start+6).every((_,i) => answers[start+i] > 0);
+  if (allDone) document.querySelector(`.dim-tab[data-idx="${di}"]`).classList.add('done');
+  for (let i = idx+1; i < start+6; i++) {
+    if (answers[i] === 0) { document.getElementById(`q${i}_1`).scrollIntoView({ behavior:'smooth', block:'center' }); break; }
+  }
+  updateUI();
+}
+
+function switchDim(idx) {
+  document.querySelectorAll('.dim-block').forEach(e => e.classList.remove('active'));
+  document.querySelector(`.dim-block[data-dim="${idx}"]`).classList.add('active');
+  document.querySelectorAll('.dim-tab').forEach(e => e.classList.remove('active'));
+  document.querySelector(`.dim-tab[data-idx="${idx}"]`).classList.add('active');
+}
+
+function updateUI() {
+  const answered = answers.filter(a => a > 0).length;
+  const pct = (answered/48)*100;
+  document.getElementById('navFill').style.width = pct+'%';
+  document.getElementById('navCount').textContent = answered+'/48';
+  document.getElementById('bbText').innerHTML = `已答 <strong>${answered}</strong> / 48 题`;
+  document.getElementById('submitBtn').disabled = answered < 48;
+}
+
+function submitTest() {
+  if (answers.filter(a => a > 0).length < 48) return;
+  const dimScores = dims.map((_,di) => answers.slice(di*6, di*6+6).reduce((a,b) => a+b, 0));
+  const total = dimScores.reduce((a,b) => a+b, 0);
+  localStorage.setItem('crushAnswers', JSON.stringify(answers));
+  localStorage.setItem('crushDimScores', JSON.stringify(dimScores));
+  localStorage.setItem('crushTotal', total);
+  location.href = 'report.html';
+}
+
+init();
+</script>
+</body>
+</html>

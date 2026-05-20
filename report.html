@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>结果 - TA喜不喜欢我？</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--pink-50:#fdf2f8;--pink-100:#fce7f3;--pink-200:#fbcfe8;--pink-300:#f9a8d4;--pink-400:#f472b6;--pink-500:#ec4899;--pink-600:#db2777;--pink-700:#be185d;--purple-400:#c084fc;--text:#1f2937;--text2:#4b5563;--text3:#9ca3af;--bg:#fff;--bg2:#fdf6fc;--shadow:0 4px 24px rgba(219,39,119,0.08);--r:16px}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;background:linear-gradient(135deg,#fff5f8 0%,#fce7f3 30%,#fff1f5 70%,#fdf2f8 100%);color:var(--text);line-height:1.8}
+.nav{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(255,255,255,0.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--pink-200);padding:0 20px;height:60px;display:flex;align-items:center;justify-content:space-between}
+.nav-logo{font-size:17px;font-weight:700;background:linear-gradient(135deg,var(--pink-500),var(--purple-500));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.container{max-width:800px;margin:0 auto;padding:80px 16px 40px}
+.card{background:var(--bg);border-radius:var(--r);box-shadow:var(--shadow);padding:32px;margin:24px 0;border:1px solid rgba(251,207,232,0.4)}
+.card h2{font-size:22px;font-weight:700;color:var(--pink-700);margin-bottom:16px;padding-bottom:10px;border-bottom:2px solid var(--pink-200)}
+.card p{margin-bottom:10px;color:var(--text2);font-size:14px;text-indent:2em}
+.report-hero{text-align:center;padding:40px 20px;background:linear-gradient(135deg,#fff0f5,#fce7f3);border-radius:var(--r);margin-bottom:24px}
+.big-score{font-size:64px;font-weight:800;background:linear-gradient(135deg,var(--pink-500),var(--purple-500));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1.1}
+.level-name{font-size:22px;font-weight:700;margin:8px 0 4px}
+.level-range{font-size:14px;color:var(--text3)}
+.score-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.score-item{background:var(--bg2);border-radius:10px;padding:14px;text-align:center;border:1px solid var(--pink-100)}
+.score-item .sl{font-size:12px;color:var(--text3);margin-bottom:4px}
+.score-item .sv{font-size:20px;font-weight:700;color:var(--pink-600)}
+.score-item .sb{height:4px;background:var(--pink-100);border-radius:2px;margin-top:6px;overflow:hidden}
+.score-item .sbf{height:100%;background:linear-gradient(90deg,var(--pink-400),var(--purple-400));border-radius:2px}
+.chart-box{background:var(--bg2);border-radius:12px;padding:16px;margin:14px 0;border:1px solid var(--pink-100)}
+.chart-container{width:100%;height:360px}
+.chart-container.tall{height:440px}
+.result-card{margin:14px 0;padding:20px;border-radius:12px;border:2px solid;background:var(--bg)}
+.result-card h4{font-size:17px;margin-bottom:6px}
+.result-card p{font-size:14px;text-indent:2em;margin-bottom:6px;color:var(--text2)}
+.result-card .r-features{font-size:13px;color:var(--text3);padding-left:18px;margin:8px 0;white-space:pre-line}
+.result-card .r-tip{background:var(--pink-50);border-radius:10px;padding:12px;margin-top:10px;font-size:14px;text-indent:0}
+.signal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.signal-item{background:var(--bg2);border-radius:10px;padding:16px;border-left:4px solid;transition:all .3s}
+.signal-item:hover{transform:translateX(3px)}
+.signal-item h4{font-size:14px;margin-bottom:4px}
+.signal-item p{font-size:12px;color:var(--text3);text-indent:0;margin:0;line-height:1.6}
+.note-box{background:linear-gradient(135deg,#fff0f5,#fdf2f8);border:2px solid var(--pink-200);border-radius:14px;padding:20px;margin:12px 0}
+.note-box p{text-indent:2em;font-size:14px;color:var(--text2);margin-bottom:6px}
+.btn{display:inline-block;padding:12px 36px;border-radius:30px;border:none;font-size:15px;font-weight:700;cursor:pointer;transition:all .3s;text-decoration:none;margin:4px}
+.btn-primary{background:linear-gradient(135deg,var(--pink-400),var(--purple-400));color:#fff}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(219,39,119,0.25)}
+.btn-outline{background:var(--bg);color:var(--pink-600);border:2px solid var(--pink-300)}
+.btn-outline:hover{background:var(--pink-50)}
+.btn-area{text-align:center;margin:24px 0}
+.footer{text-align:center;padding:30px 20px;color:var(--text3);font-size:13px}
+.footer span{color:var(--pink-400)}
+@media(max-width:768px){
+  .score-grid,.signal-grid{grid-template-columns:1fr}
+  .big-score{font-size:48px}
+  .card{padding:20px}
+}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-logo">💕 TA喜不喜欢我？</div>
+  <div style="display:flex;gap:8px">
+    <a href="test.html" class="btn btn-outline" style="padding:6px 16px;font-size:13px;text-decoration:none">重新答题</a>
+    <a href="index.html" class="btn btn-outline" style="padding:6px 16px;font-size:13px;text-decoration:none">首页</a>
+  </div>
+</nav>
+<div class="container" id="reportContent"></div>
+<footer class="footer">
+  <p>💕 <strong>TA喜不喜欢我？</strong> · Crush Signal Detector</p>
+  <p>本测试结果仅供参考，如果喜欢，不妨鼓起勇气告诉TA ♥</p>
+</footer>
+
+<script>
+const dimNames = ['关注与视线','身体语言','主动接触','特殊关注','线上互动','关心照顾','暧昧信号','社交圈信号'];
+const dimIcons = ['👀','🫣','💬','🎯','📱','💝','🫂','👥'];
+
+// 好感信号等级（新的含义）
+const levels = [
+  { name:'朋友区', icon:'🟢', range:'48-86分', color:'#4CAF50', border:'#90EE90',
+    desc:'从你观察到的情况来看，TA目前对你更像对待普通朋友，没有明显的特殊信号。',
+    features:'• 你们之间是正常的朋友互动\n• TA没有表现出超越友谊的关注\n• 目光、身体语言都比较自然随意\n• 线上线下的互动频率和方式都很普通',
+    advice:'别急着失望！好感是一个渐进的过程。你可以尝试多创造一些独处机会，增加互动深度，也许好感是在慢慢生长的。',
+    tip:'你们需要更多的时间和互动来建立连接。试试多约TA单独聊天或一起做些有趣的事。' },
+  { name:'苗头区', icon:'🟡', range:'87-124分', color:'#FFA000', border:'#FFD700',
+    desc:'有一些微妙的信号，但还不能确定。TA可能对你有好感，也可能只是性格比较热情友好。',
+    features:'• TA对你的关注略高于普通朋友\n• 偶尔有些小细节让你觉得在意\n• 但信号不够稳定或不够明确\n• 可能只是你多想了',
+    advice:'这是最让人纠结的阶段！建议继续观察，同时自己也可以稍微主动一些——多创造互动机会，看看TA的反应是否会变化。关键是要区分"TA对谁都这样"和"只对你这样"。',
+    tip:'留意TA是否只对你有这些特殊行为。如果对别人也这样，那就是性格使然；如果只对你，那就有戏！' },
+  { name:'升温区', icon:'🟠', range:'125-162分', color:'#FF8C00', border:'#FFA500',
+    desc:'信号比较明显了！TA大概率对你有好感，只是双方可能都还在试探阶段。',
+    features:'• TA会主动找你，关注你的动态\n• 对你有一些特殊对待和照顾\n• 身体语言和目光交流中有温度\n• 你们之间有某种默契或微妙氛围',
+    advice:'恭喜你，情况挺乐观的！现在要做的是"加温"——增加互动频率，尝试一些稍微突破朋友界限的话题或行为，看看TA的反馈。如果条件合适，或许可以试着制造一个表白的好时机。',
+    tip:'可以试着约TA单独活动（吃饭、看电影），看TA是否愿意。愿意单独赴约本身就是一个超级积极的信号！' },
+  { name:'好感区', icon:'🔴', range:'163-200分', color:'#DC143C', border:'#FF6347',
+    desc:'信号非常强烈，TA几乎可以肯定对你有好感！身边可能已经有人觉得你们在一起了。',
+    features:'• TA经常主动联系和约你\n• 对你的关心和照顾明显超出朋友范畴\n• 你们之间有大量暧昧时刻\n• 身边人都觉得你们有情况',
+    advice:'你们之间的距离已经很近了！现在最大的问题可能是"谁先开口"。如果不想再等待，给自己一点勇气。记住，暧昧的美好是双向的，但清晰的关系才是真正的幸福。',
+    tip:'TA的心意已经很明显了。如果你也喜欢TA，不要让暧昧期拖太久——有时候主动一步，就能开启一段美好的关系。' },
+  { name:'双向奔赴', icon:'💕', range:'201-240分', color:'#8B0000', border:'#e91e63',
+    desc:'所有的信号都指向同一个答案：TA喜欢你，而且这种喜欢已经藏不住了。',
+    features:'• TA全身心地关注和在意你\n• 你们之间的氛围和情侣几乎没有区别\n• TA在明里暗里都在释放好感信号\n• 你们之间只差一句确认的话',
+    advice:'这就是传说中的双向奔赴！别再犹豫了，选择一个合适的方式向TA表白吧。请记住，感情中最遗憾的不是被拒绝，而是错过。你遇到的每一份真心都值得被好好珍惜。',
+    tip:'TA在等你开口。勇敢一点，也许TA等这一天已经等了很久了。祝你好运！💕' }
+];
+
+// 维度信号解读
+const signalTips = [
+  { name:'👀 关注与视线', desc:'TA经常看你、注意你的变化 → 说明你在TA心中很特别。视线是最诚实的。' },
+  { name:'🫣 身体语言', desc:'TA在你面前紧张、靠近你、模仿你 → 身体反应骗不了人，这是潜意识的好感流露。' },
+  { name:'💬 主动接触', desc:'TA主动找你聊天、约你 → 好感最直接的行动信号。主动就是态度。' },
+  { name:'🎯 特殊关注', desc:'TA记得你的小事、对你特殊照顾 → 在意一个人时，对方的一切都会变得很重要。' },
+  { name:'📱 线上互动', desc:'TA在线上主动找你、积极互动 → 线上行为是线下好感的延伸。' },
+  { name:'💝 关心照顾', desc:'TA关心你的状态、主动帮你 → 喜欢一个人就会忍不住想对TA好。' },
+  { name:'🫂 暧昧信号', desc:'TA和你开玩笑、有暧昧氛围 → 暧昧是喜欢的试探，也是最明显的信号之一。' },
+  { name:'👥 社交圈信号', desc:'朋友都觉得TA对你有意思 → 旁观者清，朋友的眼睛往往比我们更雪亮。' }
+];
+
+// Read data
+const dimScores = JSON.parse(localStorage.getItem('crushDimScores')) || [0,0,0,0,0,0,0,0];
+const total = parseInt(localStorage.getItem('crushTotal')) || 0;
+
+let levelIdx = 0;
+if (total >= 201) levelIdx = 4;
+else if (total >= 163) levelIdx = 3;
+else if (total >= 125) levelIdx = 2;
+else if (total >= 87) levelIdx = 1;
+
+const lv = levels[levelIdx];
+
+// Rank dimensions by score
+const rankedDims = dimNames.map((n,i) => ({ name: dimIcons[i]+' '+n, score: dimScores[i], idx: i })).sort((a,b) => b.score - a.score);
+
+function render() {
+  const el = document.getElementById('reportContent');
+  const pct = Math.round((total-48)/192*100);
+  let emoji = '😐';
+  if (pct >= 80) emoji = '🥰';
+  else if (pct >= 60) emoji = '😊';
+  else if (pct >= 40) emoji = '🤔';
+  else if (pct >= 20) emoji = '😅';
+
+  let html = `
+    <div class="report-hero">
+      <div style="font-size:48px">${emoji}</div>
+      <div class="big-score">${total}</div>
+      <div class="level-name" style="color:${lv.color}">${lv.icon} ${lv.name}</div>
+      <div class="level-range">总分范围：48-240分</div>
+    </div>
+
+    <div class="card">
+      <h2>📊 TA的信号有多强？</h2>
+      <p style="text-indent:0;margin-bottom:16px;font-size:15px">根据你的观察，TA对你的好感信号综合评分为 <strong style="color:${lv.color}">${total}分</strong>，处于 <strong style="color:${lv.color}">${lv.name}</strong>。</p>
+      <div style="display:flex;height:50px;border-radius:25px;overflow:hidden;margin:14px 0">
+        <div style="flex:1;background:#90EE90;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#333;flex-direction:column;line-height:1.3"><span>48-86</span><span>朋友区</span></div>
+        <div style="flex:1;background:#FFD700;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#333;flex-direction:column;line-height:1.3"><span>87-124</span><span>苗头区</span></div>
+        <div style="flex:1;background:#FFA500;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;flex-direction:column;line-height:1.3"><span>125-162</span><span>升温区</span></div>
+        <div style="flex:1;background:#FF6347;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;flex-direction:column;line-height:1.3"><span>163-200</span><span>好感区</span></div>
+        <div style="flex:1;background:#e91e63;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;flex-direction:column;line-height:1.3"><span>201-240</span><span>双向奔赴</span></div>
+      </div>
+      <div style="position:relative;height:30px;margin:8px 0 20px">
+        <div style="position:absolute;left:${(total-48)/192*100}%;transform:translateX(-50%);top:0;width:18px;height:18px;border-radius:50%;background:var(--pink-600);border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.2)"></div>
+        <div style="position:absolute;left:${(total-48)/192*100}%;transform:translateX(-50%);top:20px;font-size:13px;font-weight:700;color:var(--pink-600);white-space:nowrap">⬆ ${total}分</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📊 各维度信号强度</h2>
+      <div class="score-grid">
+        ${dimNames.map((n,i) => `<div class="score-item">
+          <div class="sl">${dimIcons[i]} ${n}</div>
+          <div class="sv">${dimScores[i]}<span style="font-size:12px;color:var(--text3);font-weight:400">/30</span></div>
+          <div class="sb"><div class="sbf" style="width:${(dimScores[i]/30)*100}%"></div></div>
+        </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🎯 信号雷达图</h2>
+      <div class="chart-box"><div id="chartRadar" class="chart-container tall"></div></div>
+    </div>
+
+    <div class="card">
+      <h2>📖 ${lv.icon} ${lv.name}</h2>
+      <div class="result-card" style="border-color:${lv.border}">
+        <h4 style="color:${lv.color}">${lv.icon} ${lv.name}（${lv.range}）</h4>
+        <p style="text-indent:2em">${lv.desc}</p>
+        <div class="r-features">${lv.features}</div>
+        <p><strong>建议：</strong>${lv.advice}</p>
+        <div class="r-tip">💡 ${lv.tip}</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🔍 各信号维度详细解读</h2>
+      <p style="text-indent:0;margin-bottom:10px;font-size:13px;color:var(--text3)">按信号强度从高到低排列：</p>
+      <div class="signal-grid">
+        ${rankedDims.map(d => {
+          const t = signalTips[d.idx];
+          const p = d.score/30;
+          const c = p >= 0.7 ? '#e91e63' : p >= 0.5 ? '#FF8C00' : p >= 0.3 ? '#FFA000' : '#90EE90';
+          return `<div class="signal-item" style="border-left-color:${c}">
+            <h4 style="color:${c}">${t.name} <span style="font-size:12px;font-weight:400;color:var(--text3)">${d.score}/30</span></h4>
+            <p>${t.desc}</p>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>💌 写在最后</h2>
+      <div class="note-box">
+        <p>这个测试只是基于你观察到的行为信号做出的分析，结果仅供参考。</p>
+        <p>感情中最美的部分恰恰是它的不确定性。有时候，暧昧期的猜来猜去本身就是一种甜蜜的煎熬。</p>
+        <p><strong>如果你真的喜欢TA，与其继续纠结，不如给自己一点勇气。</strong></p>
+        <p>最坏的结果是被拒绝，但最好的结果，是一段双向奔赴的爱情。</p>
+        <p style="text-align:center;font-weight:700;color:var(--pink-600);font-size:16px;margin-top:10px">祝你好运 💕</p>
+      </div>
+    </div>
+
+    <div class="btn-area">
+      <a class="btn btn-outline" href="test.html" style="text-decoration:none">重新测试</a>
+      <a class="btn btn-outline" href="index.html" style="text-decoration:none">返回首页</a>
+    </div>
+  `;
+
+  el.innerHTML = html;
+
+  // Radar
+  const radar = echarts.init(document.getElementById('chartRadar'));
+  radar.setOption({
+    title: { text: 'TA的好感信号分析', left: 'center', top: 10, textStyle: { fontSize: 18, fontWeight: 600, color: '#db2777' } },
+    tooltip: { trigger: 'item' },
+    legend: { data: ['信号强度'], top: 50, left: 'center' },
+    radar: {
+      indicator: dimNames.map(n => ({ name: n, max: 30 })),
+      shape: 'polygon', splitNumber: 5,
+      axisName: { color: '#4b5563', fontSize: 12 },
+      splitLine: { lineStyle: { color: ['#f1dbe9','#f1dbe9','#f1dbe9','#f1dbe9','#f1dbe9'] } },
+      splitArea: { areaStyle: { color: ['rgba(249,168,212,0.06)','rgba(192,132,252,0.06)'] } }
+    },
+    series: [{
+      name: '信号强度', type: 'radar',
+      data: [{ value: dimScores, name: '信号强度', areaStyle: { color: 'rgba(244,114,182,0.3)' }, lineStyle: { color: '#f472b6', width: 2 }, itemStyle: { color: '#f472b6' } }]
+    }]
+  });
+}
+
+render();
+</script>
+</body>
+</html>
